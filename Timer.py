@@ -64,6 +64,7 @@ class TimerApp:
 
     def __init__(self):
         self.settings = {
+            "title": "",
             "hours": 3,
             "minutes": 0,
             "seconds": 0,
@@ -317,6 +318,15 @@ class TimerApp:
 
         # ---- Section 1: Duration & Finish Message ----
         dur_sec = self.make_section(container, "Duration")
+
+        title_row = tk.Frame(dur_sec, bg=self.SURFACE_BG)
+        title_row.pack(fill="x", pady=(0, 12))
+        tk.Label(title_row, text="Title / Subject", bg=self.SURFACE_BG, fg=self.TEXT_SECONDARY, font=("Segoe UI", 10)).pack(side="left", padx=(0, 12))
+        self.title_entry = self.make_entry(title_row, width=36)
+        self.title_entry.insert(0, self.settings["title"])
+        self.title_entry.pack(side="left", fill="x", expand=True, ipady=5)
+
+        tk.Frame(dur_sec, bg=self.BORDER, height=1).pack(fill="x", pady=(0, 12))
 
         hms_row = tk.Frame(dur_sec, bg=self.SURFACE_BG)
         hms_row.pack(pady=(2, 12))
@@ -688,6 +698,7 @@ class TimerApp:
                 )
                 return
 
+        self.settings["title"] = self.title_entry.get().strip()
         self.settings["hours"] = self.hours
         self.settings["minutes"] = self.minutes
         self.settings["seconds"] = self.seconds
@@ -710,6 +721,20 @@ class TimerApp:
 
         self.wrap_width = max(300, self.root.winfo_screenwidth() - 160)
         self.sched_font_size = max(16, self.settings["font_size"] // 3)
+
+        # Optional subject/exam title at the top of the display
+        if self.settings["title"]:
+            title_font_size = max(24, min(72, int(self.settings["font_size"] * 0.55)))
+            self.title_label = tk.Label(
+                self.root,
+                text=self.settings["title"],
+                font=(self.settings["font_name"], title_font_size, "bold"),
+                fg=self.settings["text_color"],
+                bg=self.settings["bg_color"],
+                wraplength=self.wrap_width,
+                justify="center"
+            )
+            self.title_label.place(relx=0.5, rely=0.07, anchor="n")
 
         # Stacked container anchored above the main timer so multiple active messages never overlap
         self.messages_container = tk.Frame(self.root, bg=self.settings["bg_color"])
