@@ -71,8 +71,8 @@ class TimerApp:
             "font_name": UI_FONT,
             "font_size": 120,
             "text_color": "#000000",  # black
-            "bg_color": "#FFFF00",    # yellow
-            "alarm_sound": True,
+            "bg_color": "#FFE933",    # yellow
+            "alarm_sound": False,
             "scheduled_messages": []  # list of {"mode": str, "trigger": int, "duration": int, "text": str}
         }
         self.tick_after_id = None
@@ -390,7 +390,7 @@ class TimerApp:
         mode_row = tk.Frame(sched_sec, bg=self.SURFACE_BG)
         mode_row.pack(fill="x", pady=(0, 10))
 
-        self.sched_mode = "remaining"
+        self.sched_mode = "before_start"
         seg_track = tk.Frame(mode_row, bg=self.INPUT_BG, highlightbackground=self.BORDER, highlightthickness=1, padx=2, pady=2)
         seg_track.pack(side="left")
 
@@ -414,7 +414,7 @@ class TimerApp:
             btn.pack(side="left")
             btn.bind("<Button-1>", lambda _e, m=mode_key: self.set_sched_mode(m))
             self.mode_buttons[mode_key] = btn
-        self.set_sched_mode("remaining")
+        self.set_sched_mode("before_start")
 
         self.make_button(
             mode_row,
@@ -436,7 +436,7 @@ class TimerApp:
         tk.Label(timing_row, text="Show for (H:M:S)", bg=self.SURFACE_BG, fg=self.TEXT_SECONDARY, font=("Segoe UI", 9)).pack(side="left", padx=(20, 0))
         self.sched_dur_h = self._make_small_num_entry(timing_row, "0")
         self.sched_dur_m = self._make_small_num_entry(timing_row, "0")
-        self.sched_dur_s = self._make_small_num_entry(timing_row, "10")
+        self.sched_dur_s = self._make_small_num_entry(timing_row, "60")
 
         self.sched_list_frame = tk.Frame(
             sched_sec,
