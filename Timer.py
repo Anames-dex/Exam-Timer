@@ -237,7 +237,7 @@ class TimerApp:
     # ---------------- Setup Window ----------------
     def show_setup(self):
         self.setup_root = tk.Tk()
-        self.setup_root.title("Timer")
+        self.setup_root.title("Exam Timer")
         self.setup_root.geometry("680x820")
         self.setup_root.minsize(540, 600)
         self.setup_root.configure(bg=self.UI_BG)
@@ -265,7 +265,7 @@ class TimerApp:
 
         tk.Label(
             header,
-            text="Timer",
+            text="Exam Timer",
             bg=self.UI_BG,
             fg=self.TEXT_PRIMARY,
             font=("Segoe UI", 16, "bold")
@@ -831,7 +831,7 @@ class TimerApp:
     # ---------------- Fullscreen Timer ----------------
     def show_timer(self):
         self.root = tk.Tk()
-        self.root.title("Timer")
+        self.root.title("Exam Timer")
         self.root.attributes("-fullscreen", True)
         self.root.configure(bg=self.settings["bg_color"])
         self.root.bind("<Escape>", self.return_to_setup)

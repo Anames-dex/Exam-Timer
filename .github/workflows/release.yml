@@ -24,19 +24,19 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller
 
       - name: Build Windows executable
-        run: python -m PyInstaller --onefile --windowed --noconfirm --name NCEA-Timer-windows-x86_64 Timer.py
+        run: python -m PyInstaller --onefile --windowed --noconfirm --name Exam-Timer-windows-x86_64 Timer.py
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NCEA-Timer-windows-x86_64
-          path: dist/NCEA-Timer-windows-x86_64.exe
+          name: Exam-Timer-windows-x86_64
+          path: dist/Exam-Timer-windows-x86_64.exe
 
       - name: Publish Windows Asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: dist/NCEA-Timer-windows-x86_64.exe
+          files: dist/Exam-Timer-windows-x86_64.exe
 
   build-linux-debian:
     name: Linux General / Debian / Ubuntu (x86_64)
@@ -54,19 +54,19 @@ jobs:
         run: python3 -m pip install --break-system-packages pyinstaller
 
       - name: Build Linux executable
-        run: python3 -m PyInstaller --onefile --windowed --noconfirm --name NCEA-Timer-linux-x86_64 Timer.py
+        run: python3 -m PyInstaller --onefile --windowed --noconfirm --name Exam-Timer-linux-x86_64 Timer.py
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NCEA-Timer-linux-x86_64
-          path: dist/NCEA-Timer-linux-x86_64
+          name: Exam-Timer-linux-x86_64
+          path: dist/Exam-Timer-linux-x86_64
 
       - name: Publish Linux Asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: dist/NCEA-Timer-linux-x86_64
+          files: dist/Exam-Timer-linux-x86_64
 
   build-linux-arch:
     name: Arch Linux (x86_64)
@@ -85,19 +85,19 @@ jobs:
         run: python -m pip install --break-system-packages pyinstaller
 
       - name: Build Arch Linux executable
-        run: python -m PyInstaller --onefile --windowed --noconfirm --name NCEA-Timer-archlinux-x86_64 Timer.py
+        run: python -m PyInstaller --onefile --windowed --noconfirm --name Exam-Timer-archlinux-x86_64 Timer.py
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NCEA-Timer-archlinux-x86_64
-          path: dist/NCEA-Timer-archlinux-x86_64
+          name: Exam-Timer-archlinux-x86_64
+          path: dist/Exam-Timer-archlinux-x86_64
 
       - name: Publish Arch Linux Asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: dist/NCEA-Timer-archlinux-x86_64
+          files: dist/Exam-Timer-archlinux-x86_64
 
   build-macos:
     name: macOS (Apple Silicon)
@@ -115,18 +115,18 @@ jobs:
 
       - name: Build macOS app bundle
         run: |
-          python -m PyInstaller --onefile --windowed --noconfirm --name NCEA-Timer Timer.py
+          python -m PyInstaller --onefile --windowed --noconfirm --name Exam-Timer Timer.py
           cd dist
-          zip -r NCEA-Timer-macos-arm64.zip NCEA-Timer.app
+          zip -r Exam-Timer-macos-arm64.zip Exam-Timer.app
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NCEA-Timer-macos-arm64
-          path: dist/NCEA-Timer-macos-arm64.zip
+          name: Exam-Timer-macos-arm64
+          path: dist/Exam-Timer-macos-arm64.zip
 
       - name: Publish macOS Asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: dist/NCEA-Timer-macos-arm64.zip
+          files: dist/Exam-Timer-macos-arm64.zip
