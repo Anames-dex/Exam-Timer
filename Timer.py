@@ -73,6 +73,7 @@ class TimerApp:
             "message": "Time's up!",
             "font_name": UI_FONT,
             "font_size": 120,
+            "info_font_size": 80,
             "text_color": "#000000",  # black
             "bg_color": "#FFE933",    # yellow
             "alarm_sound": False,
@@ -429,7 +430,12 @@ class TimerApp:
         self.font_size_entry = self.make_entry(top_row, width=6, font=("Consolas", 10), justify="center")
         self.font_size_entry.insert(0, str(self.settings["font_size"]))
         self.font_size_entry.pack(side="left", padx=(8, 4), ipady=4)
-        tk.Label(top_row, text=f"({self.MIN_FONT_SIZE}–{self.MAX_FONT_SIZE})", bg=self.SURFACE_BG, fg=self.TEXT_MUTED, font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(top_row, text=f"({self.MIN_FONT_SIZE}-{self.MAX_FONT_SIZE})", bg=self.SURFACE_BG, fg=self.TEXT_MUTED, font=("Segoe UI", 9)).pack(side="left")
+
+        tk.Label(top_row, text="Times size", bg=self.SURFACE_BG, fg=self.TEXT_SECONDARY, font=("Segoe UI", 10)).pack(side="left", padx=(14, 0))
+        self.info_font_size_entry = self.make_entry(top_row, width=5, font=("Consolas", 10), justify="center")
+        self.info_font_size_entry.insert(0, str(self.settings["info_font_size"]))
+        self.info_font_size_entry.pack(side="left", padx=(8, 4), ipady=4)
 
         self.alarm_enabled = bool(self.settings["alarm_sound"])
         alarm_wrap = tk.Frame(top_row, bg=self.SURFACE_BG, cursor="hand2")
@@ -764,6 +770,18 @@ class TimerApp:
             )
             return
 
+        try:
+            info_font_size = int(self.info_font_size_entry.get().strip())
+        except ValueError:
+            self.show_setup_error("Times font size must be a whole number.")
+            return
+
+        if not (self.MIN_FONT_SIZE <= info_font_size <= self.MAX_FONT_SIZE):
+            self.show_setup_error(
+                f"Times font size must be between {self.MIN_FONT_SIZE} and {self.MAX_FONT_SIZE}."
+            )
+            return
+
         finish_message = self.message_entry.get().strip()
         if not finish_message:
             self.show_setup_error("Finish message cannot be empty.")
@@ -804,6 +822,7 @@ class TimerApp:
         self.settings["seconds"] = self.seconds
         self.settings["message"] = finish_message
         self.settings["font_size"] = font_size
+        self.settings["info_font_size"] = info_font_size
         self.settings["alarm_sound"] = self.alarm_enabled
 
         self.setup_root.destroy()
@@ -819,8 +838,10 @@ class TimerApp:
         self.root.bind("<space>", self.toggle_start_pause)
         self.root.protocol("WM_DELETE_WINDOW", self.return_to_setup)
 
-        self.wrap_width = max(300, self.root.winfo_screenwidth() - 160)
-        self.sched_font_size = max(16, self.settings["font_size"] // 3)
+        screen_w = self.root.winfo_screenwidth()
+        self.wrap_width = max(300, screen_w - 160)
+        self.info_font_size = min(self.settings["info_font_size"], max(20, screen_w // 22))
+        self.sched_font_size = min(self.settings["info_font_size"], max(20, screen_w // 24))
 
         # Optional subject/exam title at the top of the display
         if self.settings["title"]:
@@ -834,11 +855,17 @@ class TimerApp:
                 wraplength=self.wrap_width,
                 justify="center"
             )
-            self.title_label.place(relx=0.5, rely=0.07, anchor="n")
+            self.title_label.place(relx=0.5, rely=0.05, anchor="n")
 
-        # Stacked container anchored above the main timer so multiple active messages never overlap
-        self.messages_container = tk.Frame(self.root, bg=self.settings["bg_color"])
-        self.messages_container.place(relx=0.5, rely=0.31, anchor="s")
+        # Horizontal row showing Current, Start, and End times
+        caption_font_size = max(14, int(self.info_font_size * 0.34))
+        self.times_frame = tk.Frame(self.root, bg=self.settings["bg_color"])
+        self.times_frame.place(relx=0.5, rely=0.18, anchor="n")
+
+        col_pad = max(24, screen_w // 28)
+        self.clock_label = self._make_time_column(self.times_frame, "Current", caption_font_size, col_pad, 0)
+        self.start_time_label = self._make_time_column(self.times_frame, "Start", caption_font_size, col_pad, 1)
+        self.end_time_label = self._make_time_column(self.times_frame, "End", caption_font_size, col_pad, 2)
 
         # Phase caption above the main countdown (e.g. "Exam starting in:")
         phase_font_size = max(16, int(self.settings["font_size"] * 0.25))
@@ -849,7 +876,7 @@ class TimerApp:
             fg=self.settings["text_color"],
             bg=self.settings["bg_color"]
         )
-        self.phase_label.place(relx=0.5, rely=0.35, anchor="s")
+        self.phase_label.place(relx=0.5, rely=0.41, anchor="s")
 
         # Timer label
         self.timer_label = tk.Label(
@@ -859,7 +886,7 @@ class TimerApp:
             fg=self.settings["text_color"],
             bg=self.settings["bg_color"]
         )
-        self.timer_label.place(relx=0.5, rely=0.45, anchor="center")
+        self.timer_label.place(relx=0.5, rely=0.52, anchor="center")
 
         # Finish message label (hidden initially)
         self.message_label = tk.Label(
@@ -872,17 +899,9 @@ class TimerApp:
             justify="center"
         )
 
-        # Current system time (HH:MM)
-        clock_font_size = max(12, self.settings["font_size"] // 7)
-        self.clock_label = tk.Label(
-            self.root,
-            text="",
-            font=(self.settings["font_name"], clock_font_size),
-            fg=self.settings["text_color"],
-            bg=self.settings["bg_color"]
-        )
-        self.clock_label.place(relx=0.5, rely=0.59, anchor="center")
-        self.update_clock()
+        # Stacked message container below the main timer (black text on yellow background)
+        self.messages_container = tk.Frame(self.root, bg=self.settings["bg_color"])
+        self.messages_container.place(relx=0.5, rely=0.65, anchor="n")
 
         # Minimal bottom control bar
         bottom_frame = tk.Frame(self.root, bg=self.settings["bg_color"])
@@ -942,11 +961,37 @@ class TimerApp:
             self.running = False
             self.phase_label.config(text="")
 
+        self.update_time_labels()
+        self.update_clock()
         self.update_label()
         self.check_phase_messages()
         self.tick_after_id = self.root.after(1000, self.tick)
         self.root.focus_force()
         self.root.mainloop()
+
+    def _make_time_column(self, parent, caption, caption_size, col_pad, col):
+        cell = tk.Frame(parent, bg=self.settings["bg_color"])
+        cell.grid(row=0, column=col, padx=col_pad)
+        tk.Label(
+            cell,
+            text=caption,
+            font=(self.settings["font_name"], caption_size),
+            fg=self.settings["text_color"],
+            bg=self.settings["bg_color"]
+        ).pack(anchor="w")
+        val_lbl = tk.Label(
+            cell,
+            text="",
+            font=(self.settings["font_name"], self.info_font_size),
+            fg=self.settings["text_color"],
+            bg=self.settings["bg_color"]
+        )
+        val_lbl.pack(anchor="w")
+        return val_lbl
+
+    def update_time_labels(self):
+        self.start_time_label.config(text=self.format_clock_12h(self.start_dt))
+        self.end_time_label.config(text=self.format_clock_12h(self.end_dt))
 
     def update_label(self):
         if self.phase == "waiting_start":
@@ -955,12 +1000,11 @@ class TimerApp:
             self.timer_label.config(text=self.format_hms(self.seconds_left))
 
     def update_clock(self):
-        now = datetime.now().strftime("%H:%M")
-        self.clock_label.config(text=now)
+        self.clock_label.config(text=self.format_clock_12h(datetime.now()))
         self.clock_after_id = self.root.after(500, self.update_clock)
 
     def render_active_messages(self):
-        """Render all active messages in a non-overlapping vertical stack."""
+        """Render active messages below the timer (black text on yellow background)."""
         for w in self.messages_container.winfo_children():
             w.destroy()
 
@@ -969,10 +1013,10 @@ class TimerApp:
                 self.messages_container,
                 text=msg["text"],
                 font=(self.settings["font_name"], self.sched_font_size, "bold"),
-                fg=self.settings["bg_color"],
-                bg=self.settings["text_color"],
-                padx=28,
-                pady=10,
+                fg=self.settings["text_color"],
+                bg=self.settings["bg_color"],
+                padx=24,
+                pady=6,
                 wraplength=self.wrap_width,
                 justify="center"
             ).pack(pady=4)
@@ -1072,8 +1116,9 @@ class TimerApp:
             self.phase = "before_start"
             self.running = False
             self.phase_label.config(text="")
+        self.update_time_labels()
         self.update_label()
-        self.timer_label.place(relx=0.5, rely=0.45, anchor="center")
+        self.timer_label.place(relx=0.5, rely=0.52, anchor="center")
         self.check_phase_messages()
 
     def tick(self):
@@ -1118,7 +1163,7 @@ class TimerApp:
         self.post_finish_elapsed = 0
         self.timer_label.place_forget()
         self.message_label.config(text=self.settings["message"])
-        self.message_label.place(relx=0.5, rely=0.45, anchor="center")
+        self.message_label.place(relx=0.5, rely=0.52, anchor="center")
         if self.settings["alarm_sound"]:
             if winsound is not None:
                 try:
