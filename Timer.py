@@ -942,6 +942,8 @@ class TimerApp:
         now = datetime.now()
         sh, sm = self.start_hm
         self.start_dt = now.replace(hour=sh, minute=sm, second=0, microsecond=0)
+        if self.start_dt <= now:
+            self.start_dt += timedelta(days=1)
         self.end_dt = self.start_dt + timedelta(seconds=self.total_seconds)
         wait_secs = int((self.start_dt - now).total_seconds())
 
@@ -1098,6 +1100,8 @@ class TimerApp:
         now = datetime.now()
         sh, sm = self.start_hm
         self.start_dt = now.replace(hour=sh, minute=sm, second=0, microsecond=0)
+        if self.start_dt <= now:
+            self.start_dt += timedelta(days=1)
         self.end_dt = self.start_dt + timedelta(seconds=self.total_seconds)
         wait_secs = int((self.start_dt - now).total_seconds())
         self.seconds_left = self.total_seconds
