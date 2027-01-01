@@ -34,26 +34,26 @@ class TimerApp:
     MAX_FONT_SIZE = 500
     MAX_HOURS = 9999
 
-    # Restrained dark-slate palette
-    UI_BG = "#131417"
-    SURFACE_BG = "#1b1d22"
-    SURFACE_ALT = "#22252c"
-    BORDER = "#2b2e37"
-    BORDER_FOCUS = "#5a6270"
-    INPUT_BG = "#111215"
-    TEXT_PRIMARY = "#eceff4"
-    TEXT_SECONDARY = "#9aa1ad"
+    # Light grey palette for the setup screen
+    UI_BG = "#e8eaed"
+    SURFACE_BG = "#f5f6f8"
+    SURFACE_ALT = "#e2e5ea"
+    BORDER = "#c9ced6"
+    BORDER_FOCUS = "#5b6472"
+    INPUT_BG = "#ffffff"
+    TEXT_PRIMARY = "#181b20"
+    TEXT_SECONDARY = "#434954"
     TEXT_MUTED = "#68707d"
-    BTN_BG = "#252830"
-    BTN_HOVER = "#30343f"
-    PRIMARY_BG = "#f0f2f5"
-    PRIMARY_HOVER = "#ffffff"
-    PRIMARY_FG = "#111215"
-    TOGGLE_ON = "#3b82f6"
-    TOGGLE_OFF = "#2b2e37"
-    ERROR_BG = "#2c181b"
-    ERROR_BORDER = "#7f1d1d"
-    ERROR_FG = "#fca5a5"
+    BTN_BG = "#dfe3e8"
+    BTN_HOVER = "#d1d6dd"
+    PRIMARY_BG = "#181b20"
+    PRIMARY_HOVER = "#2d323b"
+    PRIMARY_FG = "#f5f6f8"
+    TOGGLE_ON = "#2563eb"
+    TOGGLE_OFF = "#b8bfc9"
+    ERROR_BG = "#fdecec"
+    ERROR_BORDER = "#dc2626"
+    ERROR_FG = "#991b1b"
 
     MODE_LABELS = {
         "before_start": "BEFORE",
